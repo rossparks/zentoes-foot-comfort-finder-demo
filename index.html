@@ -1,0 +1,1157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ZenToes Foot Comfort Finder Prototype</title>
+    <script
+      type="module"
+      src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"
+    ></script>
+    <style>
+      :root {
+        color-scheme: light;
+        --zt-ink: #1d2528;
+        --zt-muted: #5f6d70;
+        --zt-line: #d8e0df;
+        --zt-bg: #f7f9f8;
+        --zt-surface: #ffffff;
+        --zt-teal: #147f7a;
+        --zt-teal-dark: #0d5d58;
+        --zt-coral: #d95f43;
+        --zt-gold: #f1b84b;
+        --zt-shadow: 0 18px 45px rgba(29, 37, 40, 0.12);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--zt-bg);
+        color: var(--zt-ink);
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+        line-height: 1.45;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      .comfort-finder {
+        min-height: 100vh;
+        padding: 24px;
+      }
+
+      .comfort-finder__header {
+        max-width: 1160px;
+        margin: 0 auto 18px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 18px;
+        align-items: end;
+      }
+
+      .comfort-finder__eyebrow {
+        margin: 0 0 6px;
+        color: var(--zt-teal-dark);
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 0;
+        text-transform: uppercase;
+      }
+
+      .comfort-finder h1 {
+        margin: 0;
+        font-size: clamp(2rem, 5vw, 4.4rem);
+        line-height: 0.98;
+        letter-spacing: 0;
+      }
+
+      .comfort-finder__intro {
+        max-width: 680px;
+        margin: 12px 0 0;
+        color: var(--zt-muted);
+        font-size: 1rem;
+      }
+
+      .side-toggle {
+        display: inline-grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+        padding: 4px;
+        border: 1px solid var(--zt-line);
+        border-radius: 999px;
+        background: var(--zt-surface);
+        box-shadow: 0 6px 20px rgba(29, 37, 40, 0.08);
+      }
+
+      .side-toggle button {
+        min-width: 92px;
+        min-height: 40px;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--zt-muted);
+        font: inherit;
+        font-weight: 800;
+        cursor: pointer;
+      }
+
+      .side-toggle button[aria-pressed="true"] {
+        background: var(--zt-teal);
+        color: #ffffff;
+      }
+
+      .comfort-finder__stage {
+        max-width: 1160px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) minmax(320px, 0.7fr);
+        gap: 20px;
+        align-items: stretch;
+      }
+
+      .model-panel,
+      .recommendation-panel {
+        border: 1px solid var(--zt-line);
+        border-radius: 8px;
+        background: var(--zt-surface);
+        box-shadow: var(--zt-shadow);
+      }
+
+      .model-panel {
+        min-height: 680px;
+        overflow: hidden;
+        display: grid;
+        grid-template-rows: auto minmax(500px, 1fr);
+      }
+
+      .model-panel__toolbar {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--zt-line);
+      }
+
+      .model-panel__toolbar strong {
+        font-size: 0.96rem;
+      }
+
+      .model-panel__toolbar span {
+        color: var(--zt-muted);
+        font-size: 0.88rem;
+      }
+
+      .model-wrap {
+        position: relative;
+        min-height: 500px;
+        background:
+          radial-gradient(circle at 52% 44%, rgba(20, 127, 122, 0.08), transparent 34%),
+          linear-gradient(145deg, #ffffff 0%, #eef4f2 100%);
+      }
+
+      model-viewer {
+        width: 100%;
+        height: 100%;
+        min-height: 600px;
+        --poster-color: transparent;
+        transition: transform 180ms ease;
+      }
+
+      .comfort-finder[data-side="right"] model-viewer {
+        transform: scaleX(-1);
+      }
+
+      .comfort-finder[data-side="right"] .HotspotAnnotation {
+        transform: translateY(-50%) scaleX(-1);
+      }
+
+      .Hotspot {
+        width: 34px;
+        height: 34px;
+        border: 3px solid #ffffff;
+        border-radius: 999px;
+        background: var(--zt-coral);
+        box-shadow: 0 8px 24px rgba(29, 37, 40, 0.28);
+        cursor: pointer;
+        padding: 0;
+        display: grid;
+        place-items: center;
+        transition:
+          background 160ms ease,
+          transform 160ms ease;
+      }
+
+      .Hotspot::after {
+        content: "";
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #ffffff;
+      }
+
+      .Hotspot:hover,
+      .Hotspot:focus-visible,
+      .Hotspot.is-active {
+        background: var(--zt-teal);
+        transform: translateY(-1px) scale(1.08);
+        outline: none;
+      }
+
+      .HotspotAnnotation {
+        position: absolute;
+        left: 42px;
+        top: 50%;
+        min-width: 110px;
+        max-width: 150px;
+        padding: 7px 9px;
+        border: 1px solid rgba(29, 37, 40, 0.12);
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.94);
+        color: var(--zt-ink);
+        font-size: 0.78rem;
+        font-weight: 800;
+        line-height: 1.15;
+        opacity: 0;
+        pointer-events: none;
+        visibility: hidden;
+        box-shadow: 0 8px 22px rgba(29, 37, 40, 0.14);
+        transform: translateY(-50%);
+        transition:
+          opacity 150ms ease,
+          visibility 150ms ease;
+      }
+
+      .Hotspot:hover .HotspotAnnotation,
+      .Hotspot:focus-visible .HotspotAnnotation,
+      .Hotspot.is-active .HotspotAnnotation {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .comfort-finder[data-side="right"] .Hotspot:hover .HotspotAnnotation,
+      .comfort-finder[data-side="right"] .Hotspot:focus-visible .HotspotAnnotation,
+      .comfort-finder[data-side="right"] .Hotspot.is-active .HotspotAnnotation {
+        transform: translateY(-50%) scaleX(-1);
+      }
+
+      .progress-bar {
+        display: block;
+        width: 40%;
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(29, 37, 40, 0.12);
+        overflow: hidden;
+        position: absolute;
+        left: 30%;
+        bottom: 24px;
+      }
+
+      .progress-bar.hide {
+        visibility: hidden;
+      }
+
+      .update-bar {
+        width: 0%;
+        height: 100%;
+        background: var(--zt-teal);
+      }
+
+      .recommendation-panel {
+        min-height: 680px;
+        display: flex;
+        flex-direction: column;
+        scroll-margin-top: 16px;
+      }
+
+      .recommendation-panel__empty,
+      .recommendation-panel__content {
+        padding: 22px;
+      }
+
+      .recommendation-panel__empty {
+        margin: auto 0;
+      }
+
+      .recommendation-panel h2 {
+        margin: 0;
+        font-size: 1.55rem;
+        line-height: 1.1;
+        letter-spacing: 0;
+      }
+
+      .recommendation-panel p {
+        margin: 12px 0 0;
+        color: var(--zt-muted);
+      }
+
+      .zone-kicker {
+        margin: 0 0 8px;
+        color: var(--zt-teal-dark);
+        font-size: 0.78rem;
+        font-weight: 900;
+        letter-spacing: 0;
+        text-transform: uppercase;
+      }
+
+      .product-list {
+        list-style: none;
+        margin: 20px 0 0;
+        padding: 0;
+        display: grid;
+        gap: 10px;
+      }
+
+      .concern-list {
+        list-style: none;
+        margin: 20px 0 0;
+        padding: 0;
+        display: grid;
+        gap: 10px;
+      }
+
+      .concern-button {
+        width: 100%;
+        min-height: 54px;
+        padding: 13px 14px;
+        border: 1px solid var(--zt-line);
+        border-radius: 8px;
+        background: #fbfcfb;
+        color: var(--zt-ink);
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        align-items: center;
+        font: inherit;
+        font-weight: 850;
+        text-align: left;
+      }
+
+      .concern-button:hover,
+      .concern-button:focus-visible {
+        border-color: var(--zt-teal);
+        outline: none;
+      }
+
+      .panel-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 18px;
+      }
+
+      .product-link {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        align-items: center;
+        min-height: 54px;
+        padding: 13px 14px;
+        border: 1px solid var(--zt-line);
+        border-radius: 8px;
+        background: #fbfcfb;
+        color: var(--zt-ink);
+        font-weight: 850;
+        text-decoration: none;
+      }
+
+      .product-link:hover,
+      .product-link:focus-visible {
+        border-color: var(--zt-teal);
+        outline: none;
+      }
+
+      .product-link span:last-child {
+        color: var(--zt-coral);
+        white-space: nowrap;
+      }
+
+      .disclaimer {
+        margin-top: auto;
+        padding: 16px 22px 20px;
+        border-top: 1px solid var(--zt-line);
+        color: var(--zt-muted);
+        font-size: 0.9rem;
+      }
+
+      .close-panel {
+        border: 1px solid var(--zt-line);
+        border-radius: 999px;
+        background: #ffffff;
+        color: var(--zt-ink);
+        font: inherit;
+        font-weight: 800;
+        padding: 10px 14px;
+        cursor: pointer;
+      }
+
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      @media (max-width: 860px) {
+        .comfort-finder {
+          padding: 16px;
+        }
+
+        .comfort-finder__header {
+          grid-template-columns: 1fr;
+          align-items: start;
+        }
+
+        .comfort-finder__stage {
+          grid-template-columns: 1fr;
+        }
+
+        .model-panel,
+        .recommendation-panel {
+          min-height: auto;
+        }
+
+        .model-panel {
+          grid-template-rows: auto minmax(430px, 62vh);
+        }
+
+        model-viewer {
+          min-height: 430px;
+        }
+
+        .recommendation-panel {
+          box-shadow: 0 10px 30px rgba(29, 37, 40, 0.1);
+        }
+      }
+
+      @media (max-width: 560px) {
+        .comfort-finder h1 {
+          font-size: 2.15rem;
+        }
+
+        .side-toggle {
+          width: 100%;
+        }
+
+        .side-toggle button {
+          min-width: 0;
+        }
+
+        .model-panel__toolbar {
+          display: grid;
+        }
+
+        .Hotspot {
+          width: 30px;
+          height: 30px;
+        }
+
+        .HotspotAnnotation {
+          min-width: 96px;
+          max-width: 118px;
+          left: 36px;
+          font-size: 0.72rem;
+        }
+
+      }
+    </style>
+  </head>
+  <body>
+    <main class="comfort-finder" data-side="right">
+      <header class="comfort-finder__header">
+        <div>
+          <p class="comfort-finder__eyebrow">ZenToes Foot Comfort Finder MVP</p>
+          <h1>Find products by foot area</h1>
+          <p class="comfort-finder__intro">
+            Rotate the foot and choose the area that is bothering you. This guide is
+            informational and does not provide medical advice.
+          </p>
+        </div>
+
+        <div class="side-toggle" aria-label="Choose foot side">
+          <button type="button" data-side-option="right" aria-pressed="true">
+            Right foot
+          </button>
+          <button type="button" data-side-option="left" aria-pressed="false">
+            Left foot
+          </button>
+        </div>
+      </header>
+
+      <section class="comfort-finder__stage" aria-label="Interactive foot comfort finder">
+        <div class="model-panel">
+          <div class="model-panel__toolbar">
+            <strong>Tap a hotspot</strong>
+            <span>Select an area, then choose what is bothering you.</span>
+          </div>
+          <div class="model-wrap">
+            <model-viewer
+              id="footModel"
+              src="assets/foot.glb"
+              camera-controls
+              camera-orbit="35deg 67deg 2.25m"
+              camera-target="0m 0.05m 0.34m"
+              field-of-view="38deg"
+              min-camera-orbit="auto auto 0.55m"
+              max-camera-orbit="auto auto 3m"
+              tone-mapping="neutral"
+              shadow-intensity="1"
+              exposure="1"
+              alt="Interactive 3D foot model with selectable foot comfort areas"
+            >
+              <button
+                class="Hotspot"
+                slot="hotspot-heel"
+                data-zone="heel"
+                data-position="-0.01852468921892074m -0.013663906288068906m -0.0501063926363598m"
+                data-normal="0.09068450355251133m -0.9950273862965199m -0.04119249124963157m"
+                data-visibility-attribute="visible"
+                aria-label="Heel"
+              >
+                <div class="HotspotAnnotation">Heel</div>
+              </button>
+
+              <button
+                class="Hotspot"
+                slot="hotspot-arch"
+                data-zone="arch"
+                data-position="-0.012m -0.006m 0.215m"
+                data-normal="0m -0.95m 0.12m"
+                data-visibility-attribute="visible"
+                aria-label="Arch"
+              >
+                <div class="HotspotAnnotation">Arch</div>
+              </button>
+
+              <button
+                class="Hotspot"
+                slot="hotspot-ball"
+                data-zone="ball_of_foot"
+                data-position="-0.15023811899479475m 0.0006752560884926689m 0.4957631063144772m"
+                data-normal="-0.17627028084858148m -0.9800409422467278m -0.09191593773501992m"
+                data-visibility-attribute="visible"
+                aria-label="Ball of foot"
+              >
+                <div class="HotspotAnnotation">Ball Of Foot</div>
+              </button>
+
+              <button
+                class="Hotspot"
+                slot="hotspot-big-toe-side"
+                data-zone="big_toe_side"
+                data-position="-0.21698964486220565m 0.07756029331626385m 0.5433945490735493m"
+                data-normal="-0.8665025638490712m 0.39393541076929883m 0.3065749483976311m"
+                data-visibility-attribute="visible"
+                aria-label="Big toe side"
+              >
+                <div class="HotspotAnnotation">Big Toe Side</div>
+              </button>
+
+              <button
+                class="Hotspot"
+                slot="hotspot-little-toe"
+                data-zone="little_toe_side"
+                data-position="0.16417192985948104m 0.05702497675950055m 0.5358532859871106m"
+                data-normal="0.8350030858375488m 0.45790762375033844m 0.30510728400529835m"
+                data-visibility-attribute="visible"
+                aria-label="Little toe side"
+              >
+                <div class="HotspotAnnotation">Little Toe Side</div>
+              </button>
+
+              <button
+                class="Hotspot"
+                slot="hotspot-toes"
+                data-zone="toes"
+                data-position="-0.018m 0.07m 0.61m"
+                data-normal="0m 0.86m 0.34m"
+                data-visibility-attribute="visible"
+                aria-label="Toes"
+              >
+                <div class="HotspotAnnotation">Toes</div>
+              </button>
+
+              <button
+                class="Hotspot"
+                slot="hotspot-top"
+                data-zone="top_of_foot"
+                data-position="-0.025m 0.12m 0.34m"
+                data-normal="0m 0.98m 0.1m"
+                data-visibility-attribute="visible"
+                aria-label="Top of foot"
+              >
+                <div class="HotspotAnnotation">Top Of Foot</div>
+              </button>
+
+              <div class="progress-bar hide" slot="progress-bar">
+                <div class="update-bar"></div>
+              </div>
+            </model-viewer>
+          </div>
+        </div>
+
+        <aside
+          class="recommendation-panel"
+          id="recommendationPanel"
+          aria-live="polite"
+          aria-label="Comfort recommendations"
+        >
+          <div class="recommendation-panel__empty" id="emptyState">
+            <p class="zone-kicker">Step 1</p>
+            <h2>Select a foot area</h2>
+            <p>
+              Choose a hotspot on the model, then select the issue that best matches
+              what you are feeling.
+            </p>
+          </div>
+          <div class="disclaimer">
+            This tool is for general product guidance only and is not medical advice. For severe, persistent, worsening, or unexplained symptoms, consult a healthcare professional.
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <script>
+      const productMapFallback = {
+        heel: {
+          title: "Heel",
+          prompt: "What is happening around your heel?",
+          concerns: {
+            walking_pressure: {
+              label: "Pressure or discomfort when walking",
+              title: "Heel pressure or discomfort",
+              description:
+                "These products may help cushion the heel or soften impact while walking.",
+              products: [
+                {
+                  name: "ZenToes Gel Padded Heel Sleeves",
+                  url: "/products/achilles-heel-padded-sleeve-one-pair"
+                }
+              ]
+            },
+            dryness: {
+              label: "Dry or cracked skin",
+              title: "Dry heel skin",
+              description: "These products may help cover and moisturize dry heel skin.",
+              products: [
+                {
+                  name: "ZenToes Moisturizing Heel Socks",
+                  url: "/products/moisturizing-heel-socks"
+                }
+              ]
+            },
+            shoe_rubbing: {
+              label: "Back of heel rubbing",
+              title: "Back of heel rubbing",
+              description:
+                "These products may help reduce friction where shoes rub the back of the heel.",
+              products: [
+                {
+                  name: "ZenToes Gel Padded Heel Sleeves",
+                  url: "/products/achilles-heel-padded-sleeve-one-pair"
+                }
+              ]
+            }
+          }
+        },
+        arch: {
+          title: "Arch",
+          prompt: "What do you notice in your arch area?",
+          concerns: {
+            walking_pressure: {
+              label: "Pressure while standing or walking",
+              title: "Arch discomfort",
+              description: "These products may help add gentle cushioning around the midfoot.",
+              products: [
+                {
+                  name: "ZenToes Adjustable Arch Support Bands",
+                  url: "/products/adjustable-arch-support-bands"
+                }
+              ]
+            },
+            rubbing: {
+              label: "Rubbing against shoes",
+              title: "Arch rubbing",
+              description: "These products may help reduce friction along the midfoot.",
+              products: [
+                {
+                  name: "ZenToes Gel Padded Lace Bite Sleeves",
+                  url: "/products/lace-bite-pad-socks-1-pair"
+                }
+              ]
+            }
+          }
+        },
+        ball_of_foot: {
+          title: "Ball of foot",
+          prompt: "What is happening under the forefoot?",
+          concerns: {
+            pressure: {
+              label: "Pressure under the forefoot",
+              title: "Ball of foot pressure",
+              description: "These products may help cushion pressure under the forefoot.",
+              products: [
+                {
+                  name: "ZenToes Reversible Metatarsal Sleeves",
+                  url: "/products/fabric-metatarsal-gel-pads-pair"
+                }
+              ]
+            },
+            callus_rubbing: {
+              label: "Callus or rubbing",
+              title: "Forefoot rubbing",
+              description:
+                "These products may help reduce friction under the ball of the foot.",
+              products: [
+                {
+                  name: "ZenToes Felt Cushion Pads",
+                  url: "/products/u-shaped-felt-callus-pads-24-pack"
+                }
+              ]
+            }
+          }
+        },
+        big_toe_side: {
+          title: "Big toe side",
+          prompt: "What is happening near the big toe joint?",
+          concerns: {
+            side_pressure: {
+              label: "Side pressure or shoe rubbing",
+              title: "Big toe side pressure",
+              description:
+                "These products may help cushion the side of the big toe joint or reduce shoe friction.",
+              products: [
+                {
+                  name: "ZenToes Single Loop Toe Spacer",
+                  url: "/products/toe-spacer"
+                }
+              ]
+            },
+            toe_alignment: {
+              label: "Big toe crowding",
+              title: "Big toe crowding",
+              description:
+                "These products may help separate toes or reduce rubbing near the big toe.",
+              products: [
+                { name: "ZenToes Single Loop Toe Spacer", url: "/products/toe-spacer" }
+              ]
+            }
+          }
+        },
+        little_toe_side: {
+          title: "Little toe side",
+          prompt: "What is happening along the outside of the forefoot?",
+          concerns: {
+            side_pressure: {
+              label: "Outside edge pressure",
+              title: "Little toe side pressure",
+              description:
+                "These products may help cushion the outside of the forefoot or reduce shoe rubbing.",
+                products: [
+                  {
+                    name: "ZenToes Small Gel Toe Caps",
+                    url: "/products/gel-toe-cap-and-protector-pack-of-6"
+                  }
+                ]
+            },
+            small_toe_rubbing: {
+              label: "Little toe rubbing",
+              title: "Little toe rubbing",
+              description:
+                "These products may help cushion the little toe and reduce friction inside shoes.",
+              products: [
+                {
+                  name: "ZenToes Small Gel Toe Caps",
+                  url: "/products/gel-toe-cap-and-protector-pack-of-6"
+                }
+              ]
+            }
+          }
+        },
+        toes: {
+          title: "Toes",
+          prompt: "What is happening around your toes?",
+          concerns: {
+            dryness: {
+              label: "Dryness",
+              title: "Dry toes",
+              description:
+                "These products may help cover dry skin and reduce friction around the toes.",
+              products: [{ name: "ZenToes Toe Tubes", url: "/products/toe-tubes" }]
+            },
+            sensitive_rubbing: {
+              label: "Sensitive area or rubbing",
+              title: "Toe rubbing or irritation",
+              description:
+                "These products may help cushion sensitive areas and reduce toe friction.",
+              products: [
+                {
+                  name: "ZenToes Gel Toe Caps Variety Pack",
+                  url: "/products/gel-toe-caps-variety-pack-6-count"
+                },
+                { name: "ZenToes Toe Tubes", url: "/products/toe-tubes" }
+              ]
+            },
+            overlap: {
+              label: "Overlapping or crowding",
+              title: "Toe overlap or crowding",
+              description:
+                "These products may help separate toes or reduce rubbing between toes.",
+              products: [
+                {
+                  name: "ZenToes Flared Toe Separators",
+                  url: "/products/flared-toe-separators-set-of-6-spacers"
+                }
+              ]
+            },
+            nail_pressure: {
+              label: "Toenail pressure",
+              title: "Toenail pressure",
+              description:
+                "These products may help cushion toenails or reduce pressure at the front of the shoe.",
+              products: [
+                {
+                  name: "ZenToes Fabric Covered Gel Toe Caps",
+                  url: "/products/closed-toe-tubes-gel-lined"
+                }
+              ]
+            }
+          }
+        },
+        top_of_foot: {
+          title: "Top of foot",
+          prompt: "What is happening on top of the foot?",
+          concerns: {
+            shoe_pressure: {
+              label: "Shoe pressure",
+              title: "Top of foot pressure",
+              description:
+                "These products may help cushion areas that rub against shoe uppers.",
+              products: [
+                {
+                  name: "ZenToes Gel Padded Lace Bite Sleeves",
+                  url: "/products/lace-bite-pad-socks-1-pair"
+                }
+              ]
+            },
+            toe_wrap: {
+              label: "Localized rubbing",
+              title: "Localized rubbing",
+              description:
+                "These products may help cover a small area that rubs against footwear.",
+              products: [
+                {
+                  name: "ZenToes Fabric Covered Gel Toe Caps",
+                  url: "/products/closed-toe-tubes-gel-lined"
+                }
+              ]
+            }
+          }
+        }
+      };
+
+      const comfortFinder = document.querySelector(".comfort-finder");
+      const recommendationPanel = document.querySelector("#recommendationPanel");
+      const sideButtons = Array.from(document.querySelectorAll("[data-side-option]"));
+      const hotspotButtons = Array.from(document.querySelectorAll("[data-zone]"));
+      const mobilePanelQuery = window.matchMedia("(max-width: 860px)");
+      let productMap = productMapFallback;
+      let selectedSide = "right";
+      let selectedArea = null;
+
+      function trackEvent(eventName, detail = {}) {
+        const payload = {
+          event: eventName,
+          comfort_finder: true,
+          ...detail
+        };
+
+        if (Array.isArray(window.dataLayer)) {
+          window.dataLayer.push(payload);
+        }
+
+        if (window.Shopify && window.Shopify.analytics) {
+          window.Shopify.analytics.publish(eventName, detail);
+        }
+
+        window.dispatchEvent(
+          new CustomEvent("zentoes:foot-comfort-finder:event", {
+            detail: payload
+          })
+        );
+
+        console.debug("[ZenToes Foot Comfort Finder]", eventName, detail);
+      }
+
+      function escapeHtml(value) {
+        return String(value)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      function resolveProductUrl(url) {
+        if (!url.startsWith("/")) {
+          return url;
+        }
+
+        if (window.location.hostname === "zentoes.com") {
+          return url;
+        }
+
+        return `https://zentoes.com${url}`;
+      }
+
+      function getArea(areaKey) {
+        return productMap[areaKey];
+      }
+
+      function revealPanel(targetId) {
+        const target = document.getElementById(targetId) || recommendationPanel;
+        const nextUrl = new URL(window.location.href);
+        nextUrl.hash = targetId;
+        window.history.replaceState(null, "", nextUrl);
+
+        if (mobilePanelQuery.matches) {
+          window.setTimeout(() => {
+            target.scrollIntoView({
+              behavior: "smooth",
+              block: "start"
+            });
+          }, 120);
+        }
+      }
+
+      function renderArea(areaKey) {
+        const area = getArea(areaKey);
+        selectedArea = areaKey;
+
+        hotspotButtons.forEach((button) => {
+          button.classList.toggle("is-active", button.dataset.zone === areaKey);
+        });
+
+        if (!area || !area.concerns) {
+          recommendationPanel.innerHTML = `
+            <div class="recommendation-panel__content" id="comfort-options">
+              <p class="zone-kicker">Selected area</p>
+              <h2>Options coming soon</h2>
+              <p>This area is ready for concern mapping in product-zone-map.json.</p>
+              <div class="panel-actions">
+                <button class="close-panel" type="button">Clear selection</button>
+              </div>
+            </div>
+            ${disclaimerHtml()}
+          `;
+          recommendationPanel
+            .querySelector(".close-panel")
+            .addEventListener("click", clearRecommendation);
+          revealPanel("comfort-options");
+          return;
+        }
+
+        const concerns = Object.entries(area.concerns)
+          .map(
+            ([concernKey, concern]) => `
+              <li>
+                <button
+                  class="concern-button"
+                  type="button"
+                  data-concern="${escapeHtml(concernKey)}"
+                >${escapeHtml(concern.label)}</button>
+              </li>
+            `
+          )
+          .join("");
+
+        recommendationPanel.innerHTML = `
+          <div class="recommendation-panel__content" id="comfort-options">
+            <p class="zone-kicker">Selected area</p>
+            <h2>${escapeHtml(area.title)}</h2>
+            <p>${escapeHtml(area.prompt)}</p>
+            <ul class="concern-list">${concerns}</ul>
+            <div class="panel-actions">
+              <button class="close-panel" type="button">Clear selection</button>
+            </div>
+          </div>
+          ${disclaimerHtml()}
+        `;
+
+        recommendationPanel
+          .querySelector(".close-panel")
+          .addEventListener("click", clearRecommendation);
+
+        recommendationPanel.querySelectorAll("[data-concern]").forEach((button) => {
+          button.addEventListener("click", () => {
+            renderRecommendation(areaKey, button.dataset.concern);
+            trackEvent("comfort_concern_selected", {
+              foot_side: selectedSide,
+              area: areaKey,
+              concern: button.dataset.concern
+            });
+          });
+        });
+
+        revealPanel("comfort-options");
+      }
+
+      function renderRecommendation(areaKey, concernKey) {
+        const area = getArea(areaKey);
+        const concern = area?.concerns?.[concernKey];
+
+        if (!area || !concern) {
+          renderArea(areaKey);
+          return;
+        }
+
+        const products = concern.products
+          .map(
+            (product) => {
+              const productUrl = resolveProductUrl(product.url);
+
+              return `
+              <li>
+                <a
+                  class="product-link"
+                  href="${escapeHtml(productUrl)}"
+                  data-product-name="${escapeHtml(product.name)}"
+                  data-product-url="${escapeHtml(productUrl)}"
+                >
+                  <span>${escapeHtml(product.name)}</span>
+                  <span>View</span>
+                </a>
+              </li>
+            `;
+            }
+          )
+          .join("");
+
+        recommendationPanel.innerHTML = `
+          <div class="recommendation-panel__content" id="comfort-products">
+            <p class="zone-kicker">${escapeHtml(area.title)} / ${escapeHtml(concern.label)}</p>
+            <h2>${escapeHtml(concern.title)}</h2>
+            <p>${escapeHtml(concern.description)}</p>
+            <ul class="product-list">${products}</ul>
+            <div class="panel-actions">
+              <button class="close-panel" type="button" data-action="back">Back to concerns</button>
+              <button class="close-panel" type="button" data-action="clear">Clear selection</button>
+            </div>
+          </div>
+          ${disclaimerHtml()}
+        `;
+
+        recommendationPanel
+          .querySelector('[data-action="back"]')
+          .addEventListener("click", () => renderArea(areaKey));
+
+        recommendationPanel
+          .querySelector('[data-action="clear"]')
+          .addEventListener("click", clearRecommendation);
+
+        recommendationPanel.querySelectorAll(".product-link").forEach((link) => {
+          link.addEventListener("click", () => {
+            trackEvent("recommended_product_clicked", {
+              foot_side: selectedSide,
+              area: areaKey,
+              concern: concernKey,
+              product_name: link.dataset.productName,
+              product_url: link.dataset.productUrl
+            });
+          });
+        });
+
+        revealPanel("comfort-products");
+      }
+
+      function disclaimerHtml() {
+        return `
+          <div class="disclaimer">
+            This tool is for general product guidance only and is not medical advice. For severe, persistent, worsening, or unexplained symptoms, consult a healthcare professional.
+          </div>
+        `;
+      }
+
+      function clearRecommendation() {
+        hotspotButtons.forEach((button) => button.classList.remove("is-active"));
+        selectedArea = null;
+        recommendationPanel.innerHTML = `
+          <div class="recommendation-panel__empty" id="emptyState">
+            <p class="zone-kicker">Step 1</p>
+            <h2>Select a foot area</h2>
+            <p>
+              Choose a hotspot on the model, then select the issue that best matches
+              what you are feeling.
+            </p>
+          </div>
+          ${disclaimerHtml()}
+        `;
+        const nextUrl = new URL(window.location.href);
+        nextUrl.hash = "";
+        window.history.replaceState(null, "", nextUrl);
+      }
+
+      function selectSide(side) {
+        selectedSide = side;
+        comfortFinder.dataset.side = side;
+
+        sideButtons.forEach((button) => {
+          button.setAttribute("aria-pressed", String(button.dataset.sideOption === side));
+        });
+
+        trackEvent("foot_side_selected", {
+          foot_side: side
+        });
+      }
+
+      async function loadProductMap() {
+        try {
+          const response = await fetch("product-zone-map.json", { cache: "no-store" });
+          if (!response.ok) {
+            throw new Error(`Product map request failed: ${response.status}`);
+          }
+          productMap = {
+            ...productMapFallback,
+            ...(await response.json())
+          };
+        } catch (error) {
+          console.warn("[ZenToes Foot Comfort Finder] Using fallback product map", error);
+        }
+      }
+
+      sideButtons.forEach((button) => {
+        button.addEventListener("click", () => selectSide(button.dataset.sideOption));
+      });
+
+      hotspotButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          const area = button.dataset.zone;
+          renderArea(area);
+          trackEvent("foot_area_selected", {
+            foot_side: selectedSide,
+            area
+          });
+        });
+      });
+
+      loadProductMap().then(() => {
+        trackEvent("comfort_finder_started", {
+          foot_side: selectedSide,
+          hotspot_count: hotspotButtons.length
+        });
+      });
+    </script>
+  </body>
+</html>
